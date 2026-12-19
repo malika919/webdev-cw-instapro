@@ -1,4 +1,4 @@
-import { getPosts } from "./api.js";
+import { getPosts, postsHost } from "./api.js";
 import { renderAddPostPageComponent } from "./components/add-post-page-component.js";
 import { renderAuthPageComponent } from "./components/auth-page-component.js";
 import {
@@ -67,7 +67,8 @@ export const goToPage = (newPage, data) => {
     }
 
     if (newPage === USER_POSTS_PAGE) {
-      // @@TODO: реализовать получение постов юзера из API
+    
+     
       console.log("Открываю страницу пользователя: ", data.userId);
       page = USER_POSTS_PAGE;
       posts = [];
@@ -110,9 +111,32 @@ const renderApp = () => {
     return renderAddPostPageComponent({
       appEl,
       onAddPostClick({ description, imageUrl }) {
-        // @TODO: реализовать добавление поста в API
-        console.log("Добавляю пост...", { description, imageUrl });
-        goToPage(POSTS_PAGE);
+        return fetch(postsHost, {
+          method: "POST",
+          headers: {
+            Authorization: getToken(),
+          },
+          body: JSON.stringify({
+            description,
+            imageUrl,
+          }),
+        })
+          .then((response) => {
+            if (response.status === 400) {
+              throw new Error("Не удалось добавить пост. Заполните все поля");
+            }
+            if (response.status === 500) {
+              throw new Error("Ошибка сервера");
+            }
+            return response.json();
+          })
+          .then(() => {
+            console.log("Добавляю пост...", { description, imageUrl });
+            goToPage(POSTS_PAGE);
+          })
+          .catch((error) => {
+            alert(error.message);
+          });
       },
     });
   }
