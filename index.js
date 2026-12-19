@@ -67,12 +67,26 @@ export const goToPage = (newPage, data) => {
     }
 
     if (newPage === USER_POSTS_PAGE) {
-    
-     
-      console.log("Открываю страницу пользователя: ", data.userId);
-      page = USER_POSTS_PAGE;
-      posts = [];
-      return renderApp();
+      page = LOADING_PAGE;
+      renderApp();
+      return fetch(postsHost + "/user-posts/" + data.userId, {
+        method: "GET",
+        headers: {
+          Authorization: getToken(),
+        },
+      })
+        .then((response) => {
+          return response.json();
+        })
+        .then((newPosts) => {
+          page = USER_POSTS_PAGE;
+          posts = newPosts.posts;
+          renderApp();
+        })
+        .catch((error) => {
+          console.log(error);
+          goToPage(POSTS_PAGE);
+        });
     }
 
     page = newPage;
@@ -149,8 +163,8 @@ const renderApp = () => {
 
   if (page === USER_POSTS_PAGE) {
     // @TODO: реализовать страницу с фотографиями отдельного пользвателя
-    appEl.innerHTML = "Здесь будет страница фотографий пользователя";
-    return;
+    return renderPostsPageComponent({ appEl });
+    //appEl.innerHTML = "Здесь будет страница фотографий пользователя";
   }
 };
 
