@@ -5,6 +5,7 @@ import { personalKey, baseHost, postsHost } from "../api.js";
 
 export function renderPostsPageComponent({ appEl }) {
   console.log("Актуальный список постов:", posts);
+  //готово
 
   /**
    * @TODO: чтобы отформатировать дату создания поста в виде "19 минут назад"
