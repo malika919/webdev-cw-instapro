@@ -23,6 +23,10 @@ export function getPosts({ token }) {
     });
 }
 
+export const likeFunction = () => {
+  return fetch("postsHost + '/' + ")
+}
+
 export function registerUser({ login, password, name, imageUrl }) {
   return fetch(baseHost + "/api/user", {
     method: "POST",

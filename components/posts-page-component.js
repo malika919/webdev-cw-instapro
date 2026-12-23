@@ -1,6 +1,6 @@
-import { USER_POSTS_PAGE } from "../routes.js";
+import { POSTS_PAGE, USER_POSTS_PAGE } from "../routes.js";
 import { renderHeaderComponent } from "./header-component.js";
-import { posts, goToPage } from "../index.js";
+import { posts, goToPage, getToken } from "../index.js";
 import { personalKey, baseHost, postsHost } from "../api.js";
 
 export function renderPostsPageComponent({ appEl }) {
@@ -51,6 +51,51 @@ export function renderPostsPageComponent({ appEl }) {
   `;
 
   appEl.innerHTML = appHtml;
+
+  //доработать, убрав дублирование и сделат коммит
+  const postContainer = document.querySelector(".posts");
+  postContainer.addEventListener("click", (e) => {
+    if (e.target.closest(".like-button")) {
+      const postIdClosest = e.target.closest(".like-button");
+      const postId = postIdClosest.dataset.postId;
+      const findFunc = posts.find(function (element) {
+        return element.id === postId;
+      });
+      if (findFunc.isLiked === true) {
+        return fetch(postsHost + "/" + postId + "/dislike", {
+          method: "POST",
+          headers: {
+            Authorization: getToken(),
+          },
+        })
+          .then((response) => {
+            return response.json();
+          })
+          .then((data) => {
+            const datas = posts.find((d) => d.id === postId);
+            datas.isLiked = data.post.isLiked;
+            datas.likes = data.post.likes;
+            renderPostsPageComponent({ appEl });
+          });
+      } else if (findFunc.isLiked === false) {
+        return fetch(postsHost + "/" + postId + "/like", {
+          method: "POST",
+          headers: {
+            Authorization: getToken(),
+          },
+        })
+          .then((response) => {
+            return response.json();
+          })
+          .then((data) => {
+            const datas = posts.find((d) => d.id === postId);
+            datas.isLiked = data.post.isLiked;
+            datas.likes = data.post.likes;
+            renderPostsPageComponent({ appEl });
+          });
+      }
+    }
+  });
 
   renderHeaderComponent({
     element: document.querySelector(".header-container"),
