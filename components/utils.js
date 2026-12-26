@@ -1,4 +1,4 @@
-//для безопасности
+//для безопасности ..
 
 export const errorMoments = (text) => {
   return text
