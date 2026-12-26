@@ -1,3 +1,5 @@
+//для безопасности
+
 export const errorMoments = (text) => {
   return text
     .replaceAll("&", "&amp;")
