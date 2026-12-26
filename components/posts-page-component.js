@@ -1,7 +1,8 @@
 import { POSTS_PAGE, USER_POSTS_PAGE } from "../routes.js";
 import { renderHeaderComponent } from "./header-component.js";
 import { posts, goToPage, getToken } from "../index.js";
-import { personalKey, baseHost, postsHost } from "../api.js";
+import { postsHost } from "../api.js";
+import { errorMoments } from "./utils.js";
 
 export function renderPostsPageComponent({ appEl }) {
   console.log("Актуальный список постов:", posts);
@@ -17,7 +18,7 @@ export function renderPostsPageComponent({ appEl }) {
         <li class="post">
           <div class="post-header" data-user-id="${post.user.id}">
             <img src="${post.user.imageUrl}" class="post-header__user-image">
-            <p class="post-header__user-name">${post.user.name}</p>
+            <p class="post-header__user-name">${errorMoments(post.user.name)}</p>
           </div>
           <div class="post-image-container">
             <img class="post-image" src="${post.imageUrl}">
@@ -31,8 +32,8 @@ export function renderPostsPageComponent({ appEl }) {
             </p>
           </div>
           <p class="post-text">
-            <span class="user-name">${post.user.name}</span>
-            ${post.description}
+            <span class="user-name">${errorMoments(post.user.name)}</span>
+            ${errorMoments(post.description)}
           </p>
           <p class="post-date">
             ${post.createdAt}
